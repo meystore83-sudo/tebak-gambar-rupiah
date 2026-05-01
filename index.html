@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUPI GAME – Tebak Gambar Rupiah</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0057A8;
+    --primary-light: #1a76cc;
+    --primary-dark: #003d7a;
+    --accent: #FFD700;
+    --accent2: #FF6B35;
+    --bg: #e8f4fd;
+    --card: #ffffff;
+    --text: #1a2744;
+    --text-muted: #5a7a9a;
+    --green: #22c55e;
+    --red: #ef4444;
+    --radius: 20px;
+    --shadow: 0 8px 32px rgba(0,87,168,0.15);
+    --shadow-lg: 0 16px 48px rgba(0,87,168,0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,87,168,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(26,118,204,0.14) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,215,0,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating decorative circles */
+  .bg-deco {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.08;
+  }
+  .bg-deco-1 { width: 400px; height: 400px; background: var(--primary); top: -100px; left: -100px; animation: floatDeco 8s ease-in-out infinite; }
+  .bg-deco-2 { width: 300px; height: 300px; background: var(--accent); bottom: -80px; right: -80px; animation: floatDeco 10s ease-in-out infinite reverse; }
+  .bg-deco-3 { width: 200px; height: 200px; background: var(--primary-light); top: 40%; right: 5%; animation: floatDeco 12s ease-in-out infinite 2s; }
+
+  @keyframes floatDeco {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(20px, -20px) scale(1.05); }
+  }
+
+  /* SCREENS */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ============ LANDING ============ */
+  #landing {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .landing-card {
+    background: white;
+    border-radius: 28px;
+    padding: 44px 48px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    position: relative;
+    animation: scaleIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    border: 2px solid rgba(0,87,168,0.08);
+  }
+
+  @keyframes scaleIn {
+    from { transform: scale(0.8) translateY(30px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .landing-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .landing-logo {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    border-radius: 20px;
+    margin: 0 auto 24px;
+    display: block;
+    filter: drop-shadow(0 8px 20px rgba(0,87,168,0.2));
+    animation: logoFloat 3s ease-in-out infinite;
+  }
+
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .landing-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .landing-title span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .landing-subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 32px;
+  }
+
+  .stat-pill {
+    background: var(--bg);
+    border: 1.5px solid rgba(0,87,168,0.12);
+    border-radius: 30px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 6px 20px rgba(0,87,168,0.35);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-start:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(0,87,168,0.45);
+  }
+
+  .btn-start:hover::after { opacity: 1; }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ============ AUDIO TOGGLE ============ */
+  .audio-toggle {
+    position: fixed;
+    top: 18px;
+    right: 64px;
+    z-index: 100;
+    background: white;
+    border: 2px solid rgba(0,87,168,0.15);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+  }
+  .audio-toggle:hover { transform: scale(1.1); }
+
+  /* ============ CLOSE BUTTON ============ */
+  .btn-close {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 100;
+    background: white;
+    border: 2px solid rgba(239,68,68,0.2);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--red);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+  }
+  .btn-close:hover { background: var(--red); color: white; transform: scale(1.1); }
+
+  /* ============ QUIZ SCREEN ============ */
+  #quiz {
+    flex-direction: column;
+    overflow-y: auto;
+    align-items: center;
+    padding: 70px 20px 20px;
+  }
+
+  .quiz-wrapper {
+    max-width: 600px;
+    width: 100%;
+  }
+
+  /* Progress */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.7);
+    border-radius: 50px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 50px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 18px;
+  }
+
+  /* Card */
+  .quiz-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    border: 2px solid rgba(0,87,168,0.06);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px) scale(0.95); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .quiz-img-wrap {
+    background: linear-gradient(135deg, #e8f4fd, #d1e8f7);
+    padding: 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  .quiz-img {
+    max-width: 320px;
+    max-height: 180px;
+    width: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,87,168,0.2);
+    display: block;
+    margin: 0 auto;
+  }
+
+  .quiz-body {
+    padding: 24px;
+  }
+
+  .quiz-question {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: var(--bg);
+    border: 2px solid rgba(0,87,168,0.12);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    background: rgba(0,87,168,0.1);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--primary);
+    flex-shrink: 0;
+    transition: all 0.25s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: rgba(0,87,168,0.06);
+    transform: translateX(4px);
+  }
+  .option-btn:hover:not(:disabled) .option-letter {
+    background: var(--primary);
+    color: white;
+  }
+
+  .option-btn.correct {
+    background: rgba(34,197,94,0.1);
+    border-color: var(--green);
+    color: #15803d;
+  }
+  .option-btn.correct .option-letter {
+    background: var(--green);
+    color: white;
+  }
+
+  .option-btn.wrong {
+    background: rgba(239,68,68,0.08);
+    border-color: var(--red);
+    color: #b91c1c;
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--red);
+    color: white;
+  }
+
+  .option-btn:disabled { cursor: not-allowed; }
+
+  /* Feedback */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .feedback-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .feedback-card {
+    background: white;
+    border-radius: 24px;
+    padding: 40px 48px;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    transform: scale(0.7);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 360px;
+    width: 90%;
+  }
+  .feedback-overlay.show .feedback-card {
+    transform: scale(1);
+  }
+
+  .feedback-icon {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 12px;
+    animation: iconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes iconPop {
+    from { transform: scale(0) rotate(-10deg); }
+    to { transform: scale(1) rotate(0deg); }
+  }
+
+  .feedback-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .feedback-title.correct { color: var(--green); }
+  .feedback-title.wrong { color: var(--red); }
+
+  .feedback-sub {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 13px 40px;
+    font-size: 1rem;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(0,87,168,0.3);
+  }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,87,168,0.4); }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 300;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ============ RESULT SCREEN ============ */
+  #result {
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 70px 20px 20px;
+    align-items: center;
+  }
+
+  .result-card {
+    background: white;
+    border-radius: 28px;
+    padding: 44px 40px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    animation: scaleIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    border: 2px solid rgba(0,87,168,0.08);
+  }
+
+  .result-trophy {
+    font-size: 80px;
+    display: block;
+    margin-bottom: 8px;
+    animation: trophyPop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes trophyPop {
+    from { transform: scale(0) rotate(-20deg); }
+    to { transform: scale(1) rotate(0deg); }
+  }
+
+  .result-title {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+  }
+
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 24px auto;
+    box-shadow: 0 8px 32px rgba(0,87,168,0.35);
+    animation: circlePop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s forwards;
+    transform: scale(0);
+  }
+
+  @keyframes circlePop {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+
+  .score-number {
+    font-family: 'Baloo 2', cursive;
+    font-size: 3rem;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .result-detail {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 16px 24px;
+    margin-bottom: 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .result-message {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .btn-restart {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 15px;
+    font-size: 1rem;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(0,87,168,0.3);
+  }
+  .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,87,168,0.4); }
+
+  .btn-home {
+    background: white;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    padding: 13px;
+    font-size: 1rem;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-home:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+
+  /* Score breakdown */
+  .score-breakdown {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .score-stat {
+    text-align: center;
+  }
+  .score-stat .num {
+    font-family: 'Baloo 2', cursive;
+    font-size: 1.8rem;
+    font-weight: 800;
+    display: block;
+  }
+  .score-stat .lbl {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .correct-num { color: var(--green); }
+  .wrong-num { color: var(--red); }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    .landing-card, .result-card { padding: 32px 24px; }
+    .landing-title { font-size: 1.8rem; }
+    .quiz-body { padding: 18px; }
+    .quiz-question { font-size: 1rem; }
+    .feedback-card { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorative elements -->
+<div class="bg-deco bg-deco-1"></div>
+<div class="bg-deco bg-deco-2"></div>
+<div class="bg-deco bg-deco-3"></div>
+
+<!-- Audio Toggle -->
+<button class="audio-toggle" id="audioToggle" title="Toggle musik">🔊</button>
+
+<!-- Close Button -->
+<button class="btn-close" id="btnClose" title="Keluar">✕</button>
+
+<!-- Feedback Overlay -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-card">
+    <span class="feedback-icon" id="feedbackIcon"></span>
+    <div class="feedback-title" id="feedbackTitle"></div>
+    <div class="feedback-sub" id="feedbackSub"></div>
+    <button class="btn-next" id="btnNext">Lanjut →</button>
+  </div>
+</div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- ============ LANDING ============ -->
+<div class="screen active" id="landing">
+  <div class="landing-card">
+    <div class="landing-badge">🏦 Bank Indonesia</div>
+    <img src="https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/Rupi-game.png"
+         alt="Rupi Game" class="landing-logo" onerror="this.style.display='none'">
+    <h1 class="landing-title">RUPI <span>GAME</span></h1>
+    <p class="landing-subtitle">Tebak Gambar Rupiah<br>Seberapa kenal kamu dengan uang Indonesia? 💰</p>
+    <div class="stats-row">
+      <div class="stat-pill">📝 15 Soal</div>
+      <div class="stat-pill">🎯 4 Pilihan</div>
+      <div class="stat-pill">⏱️ Santai</div>
+    </div>
+    <button class="btn-start" id="btnStart">🚀 Mulai Kuis Rupiah</button>
+  </div>
+</div>
+
+<!-- ============ QUIZ ============ -->
+<div class="screen" id="quiz">
+  <div class="quiz-wrapper">
+    <div class="progress-info">
+      <span id="progressText">Soal 1 dari 15</span>
+      <span id="scoreText">Skor: 0</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-img-wrap">
+        <img src="" alt="Soal" class="quiz-img" id="quizImg">
+      </div>
+      <div class="quiz-body">
+        <p class="quiz-question" id="quizQuestion"></p>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESULT ============ -->
+<div class="screen" id="result">
+  <div class="result-card">
+    <span class="result-trophy" id="resultTrophy"></span>
+    <h2 class="result-title">Hasil Kuis Kamu!</h2>
+    <div class="score-circle">
+      <span class="score-number" id="resultScore">0</span>
+      <span class="score-label">Skor</span>
+    </div>
+    <div class="score-breakdown">
+      <div class="score-stat">
+        <span class="num correct-num" id="correctCount">0</span>
+        <span class="lbl">✅ Benar</span>
+      </div>
+      <div class="score-stat" style="color:#ccc;font-size:2rem;display:flex;align-items:center;">|</div>
+      <div class="score-stat">
+        <span class="num wrong-num" id="wrongCount">0</span>
+        <span class="lbl">❌ Salah</span>
+      </div>
+    </div>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="result-actions">
+      <button class="btn-restart" id="btnRestart">🔄 Jawab Kuis Kembali</button>
+      <button class="btn-home" id="btnHome">🏠 Akhiri Kuis</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const questions = [
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/1rb-depan.png", question: "Pahlawan yang terdapat pada uang Rp1.000 adalah …", options: ["Cut Nyak Dien","Tjut Meutia","Dewi Sartika","Martha Christina Tiahahu"], answer: "Tjut Meutia" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/1rb-belakang.png", question: "Tarian yang terdapat pada bagian belakang uang Rp1.000 adalah …", options: ["Tari Piring","Tari Gambyong","Tari Tifa","Tari Topeng"], answer: "Tari Tifa" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/2rb-depan.png", question: "Pahlawan pada uang Rp2.000 adalah …", options: ["Mohammad Husni Thamrin","Soedirman","Ki Hajar Dewantara","Diponegoro"], answer: "Mohammad Husni Thamrin" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/2rb-belakang.png", question: "Tarian di belakang uang Rp2.000 adalah …", options: ["Tari Piring","Tari Saman","Tari Jaipong","Tari Legong"], answer: "Tari Piring" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/5rb-depan.png", question: "Pahlawan pada uang Rp5.000 adalah …", options: ["KH. Idham Chalid","Soekarno","Agus Salim","Hatta"], answer: "KH. Idham Chalid" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/5rb-belakang.png", question: "Tarian yang ada di belakang uang Rp5.000 adalah …", options: ["Tari Gambyong","Tari Kecak","Tari Saman","Tari Piring"], answer: "Tari Gambyong" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/10rb-depan.png", question: "Pahlawan pada uang Rp10.000 adalah …", options: ["Sam Ratulangi","Frans Kaisiepo","Pattimura","Teuku Umar"], answer: "Frans Kaisiepo" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/10rb-belakang.png", question: "Tarian di belakang uang Rp10.000 adalah …", options: ["Tari Pakarena","Tari Saman","Tari Jaipong","Tari Tifa"], answer: "Tari Pakarena" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/20rb-depan.png", question: "Pahlawan pada uang Rp20.000 adalah …", options: ["Sam Ratulangi","Tuanku Imam Bonjol","Soedirman","Diponegoro"], answer: "Sam Ratulangi" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/20rb-belakang.png", question: "Tarian pada uang Rp20.000 adalah …", options: ["Tari Gong","Tari Saman","Tari Legong","Tari Piring"], answer: "Tari Gong" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/50rb-depan.png", question: "Pahlawan pada uang Rp50.000 adalah …", options: ["I Gusti Ngurah Rai","Ki Hajar Dewantara","Soekarno","Hatta"], answer: "I Gusti Ngurah Rai" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/50rb-belakang.png", question: "Tarian yang terdapat pada uang Rp50.000 adalah …", options: ["Tari Legong","Tari Piring","Tari Saman","Tari Kecak"], answer: "Tari Legong" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/100rb-depan.png", question: "Pahlawan pada uang Rp100.000 adalah …", options: ["Soekarno dan Mohammad Hatta","Soedirman dan Diponegoro","Pattimura dan Cut Nyak Dien","Ki Hajar Dewantara dan Kartini"], answer: "Soekarno dan Mohammad Hatta" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/100rb-belakang.png", question: "Tarian yang terdapat pada uang Rp100.000 adalah …", options: ["Tari Topeng Betawi","Tari Saman","Tari Kecak","Tari Piring"], answer: "Tari Topeng Betawi" },
+  { image: "https://raw.githubusercontent.com/meystore83-sudo/kuis-rupiah/main/QRIS.png", question: "Tulisan 'QRIS' pada gambar tersebut dibaca ...", options: ["Qiyuris","Kris","Kiris","Keris"], answer: "Kris" }
+];
+
+// ============ AUDIO (Web Audio API) ============
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let bgmSource = null;
+let bgmGain = null;
+let isMuted = false;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playTone(type) {
+  if (isMuted) return;
+  const ctx = getAudioCtx();
+  if (type === 'correct') {
+    // Happy arpeggio
+    [523, 659, 784, 1047].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.12;
+      gain.gain.setValueAtTime(0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      osc.start(t); osc.stop(t + 0.4);
+    });
+  } else if (type === 'wrong') {
+    // Sad descending
+    [330, 277].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + i * 0.25;
+      gain.gain.setValueAtTime(0.15, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      osc.start(t); osc.stop(t + 0.5);
+    });
+  }
+}
+
+function stopBGM() {
+  if (isMuted) return;
+  const ctx = getAudioCtx();
+  if (bgmSource) { try { bgmSource.stop(); } catch(e){} }
+
+  bgmGain = ctx.createGain();
+  bgmGain.gain.value = 0.06;
+  bgmGain.connect(ctx.destination);
+
+  const notes = [261, 329, 392, 329, 261, 329, 392, 523, 392, 329];
+  let time = ctx.currentTime;
+  const totalDur = notes.length * 0.5;
+
+  function playLoop() {
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.connect(g); g.connect(bgmGain);
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      const t = time + i * 0.5;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.7, t + 0.05);
+      g.gain.linearRampToValueAtTime(0, t + 0.45);
+      osc.start(t); osc.stop(t + 0.5);
+    });
+    time += totalDur;
+    bgmSource = setTimeout(playLoop, (totalDur - (ctx.currentTime - (time - totalDur))) * 1000 || totalDur * 1000);
+  }
+  playLoop();
+}
+
+function stopBGM() {
+  if (bgmSource) { clearTimeout(bgmSource); bgmSource = null; }
+}
+
+document.getElementById('audioToggle').addEventListener('click', () => {
+  isMuted = !isMuted;
+  document.getElementById('audioToggle').textContent = isMuted ? '🔇' : '🔊';
+  if (isMuted) stopBGM();
+  else startBGM();
+  getAudioCtx(); // resume
+});
+
+// ============ STATE ============
+let shuffledQuestions = [];
+let currentIdx = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+
+// ============ SCREENS ============
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ============ SHUFFLE ============
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============ START GAME ============
+function startGame() {
+  shuffledQuestions = shuffle(questions);
+  currentIdx = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  showScreen('quiz');
+  loadQuestion();
+  startBGM();
+}
+
+// ============ LOAD QUESTION ============
+const letters = ['A', 'B', 'C', 'D'];
+
+function loadQuestion() {
+  const q = shuffledQuestions[currentIdx];
+  const total = shuffledQuestions.length;
+
+  // Progress
+  document.getElementById('progressText').textContent = `Soal ${currentIdx + 1} dari ${total}`;
+  document.getElementById('scoreText').textContent = `Skor: ${score}`;
+  document.getElementById('progressFill').style.width = `${(currentIdx / total) * 100}%`;
+
+  // Image & Question
+  document.getElementById('quizImg').src = q.image;
+  document.getElementById('quizQuestion').textContent = q.question;
+
+  // Shuffle options
+  const shuffledOptions = shuffle(q.options);
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+
+  shuffledOptions.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.dataset.answer = opt;
+    btn.addEventListener('click', () => handleAnswer(opt, btn));
+    grid.appendChild(btn);
+  });
+
+  // Re-animate card
+  const card = document.getElementById('quizCard');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+
+  answered = false;
+}
+
+// ============ HANDLE ANSWER ============
+function handleAnswer(selected, clickedBtn) {
+  if (answered) return;
+  answered = true;
+
+  const q = shuffledQuestions[currentIdx];
+  const isCorrect = selected === q.answer;
+  const allBtns = document.querySelectorAll('.option-btn');
+
+  // Disable all
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.answer === q.answer) b.classList.add('correct');
+  });
+
+  if (!isCorrect) {
+    clickedBtn.classList.add('wrong');
+  }
+
+  // Show feedback
+  setTimeout(() => {
+    showFeedback(isCorrect, q.answer);
+  }, 400);
+
+  if (isCorrect) {
+    score += Math.round(100 / shuffledQuestions.length);
+    correctCount++;
+    playTone('correct');
+    launchConfetti();
+  } else {
+    wrongCount++;
+    playTone('wrong');
+  }
+}
+
+// ============ FEEDBACK ============
+function showFeedback(isCorrect, correctAnswer) {
+  const overlay = document.getElementById('feedbackOverlay');
+  const icon = document.getElementById('feedbackIcon');
+  const title = document.getElementById('feedbackTitle');
+  const sub = document.getElementById('feedbackSub');
+
+  if (isCorrect) {
+    icon.textContent = '✅';
+    title.textContent = 'Yeay! Jawaban kamu benar! 😄';
+    title.className = 'feedback-title correct';
+    sub.textContent = 'Keren! Terus pertahankan! 🎉';
+  } else {
+    icon.textContent = '❌';
+    title.textContent = 'Jawaban kamu salah 😭';
+    title.className = 'feedback-title wrong';
+    sub.textContent = `Jawaban yang benar: ${correctAnswer}`;
+  }
+
+  overlay.classList.add('show');
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  document.getElementById('feedbackOverlay').classList.remove('show');
+  currentIdx++;
+  if (currentIdx < shuffledQuestions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+});
+
+// ============ CONFETTI ============
+const confettiColors = ['#FFD700','#0057A8','#FF6B35','#22c55e','#ef4444','#8B5CF6','#06B6D4'];
+
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      background: ${confettiColors[Math.floor(Math.random() * confettiColors.length)]};
+      width: ${Math.random() * 10 + 6}px;
+      height: ${Math.random() * 10 + 6}px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-duration: ${Math.random() * 2 + 1.5}s;
+      animation-delay: ${Math.random() * 0.4}s;
+    `;
+    container.appendChild(piece);
+    setTimeout(() => piece.remove(), 3000);
+  }
+}
+
+// ============ RESULT ============
+function showResult() {
+  stopBGM();
+  // Normalize score to 0-100
+  const finalScore = Math.round((correctCount / shuffledQuestions.length) * 100);
+  score = finalScore;
+
+  document.getElementById('resultScore').textContent = finalScore;
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+
+  let trophy = '🏆';
+  let message = '';
+  if (finalScore === 100) {
+    trophy = '🏆';
+    message = '🎉 Hebat! Kamu mendapatkan skor sempurna! 👍🎉';
+    launchConfetti(); setTimeout(launchConfetti, 800);
+  } else if (finalScore >= 80) {
+    trophy = '🥇';
+    message = '😄 Keren! Kamu hampir sempurna!';
+  } else if (finalScore >= 60) {
+    trophy = '🥈';
+    message = '🙂 Bagus! Terus tingkatkan ya!';
+  } else {
+    trophy = '🥉';
+    message = '😊 Tidak apa-apa, kamu bisa bermain lagi kok!';
+  }
+
+  document.getElementById('resultTrophy').textContent = trophy;
+  document.getElementById('resultMessage').textContent = message;
+
+  showScreen('result');
+}
+
+// ============ BUTTONS ============
+document.getElementById('btnStart').addEventListener('click', () => {
+  getAudioCtx().resume();
+  startGame();
+});
+
+document.getElementById('btnRestart').addEventListener('click', startGame);
+
+document.getElementById('btnHome').addEventListener('click', () => {
+  stopBGM();
+  showScreen('landing');
+});
+
+document.getElementById('btnClose').addEventListener('click', () => {
+  if (confirm('Yakin ingin keluar dari game?')) {
+    stopBGM();
+    showScreen('landing');
+  }
+});
+</script>
+</body>
+</html>
